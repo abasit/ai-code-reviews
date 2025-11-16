@@ -1,0 +1,50 @@
+[
+  {
+    "sha": "19a6f28a93b13b31ef29bcb11e354299f02d3a32",
+    "filename": "package-lock.json",
+    "status": "modified",
+    "additions": 120,
+    "deletions": 40,
+    "changes": 160,
+    "blob_url": "https://github.com/abasit/code-review-test/blob/d0cbbc2b7b3bb4ede1c1bc00f85cc0d4bf859d13/package-lock.json",
+    "raw_url": "https://github.com/abasit/code-review-test/raw/d0cbbc2b7b3bb4ede1c1bc00f85cc0d4bf859d13/package-lock.json",
+    "contents_url": "https://api.github.com/repos/abasit/code-review-test/contents/package-lock.json?ref=d0cbbc2b7b3bb4ede1c1bc00f85cc0d4bf859d13",
+    "patch": null
+  },
+  {
+    "sha": "a53efe9cf8741d401923a6bf9d9184118d302d20",
+    "filename": "tests/samples/debdiff.diff",
+    "status": "added",
+    "additions": 7,
+    "deletions": 0,
+    "changes": 7,
+    "blob_url": "https://github.com/matiasb/python-unidiff/blob/3b3f71068a8bcd9ce6a06cfb99d6416945cfeef2/tests%2Fsamples%2Fdebdiff.diff",
+    "raw_url": "https://github.com/matiasb/python-unidiff/raw/3b3f71068a8bcd9ce6a06cfb99d6416945cfeef2/tests%2Fsamples%2Fdebdiff.diff",
+    "contents_url": "https://api.github.com/repos/matiasb/python-unidiff/contents/tests%2Fsamples%2Fdebdiff.diff?ref=3b3f71068a8bcd9ce6a06cfb99d6416945cfeef2",
+    "patch": "@@ -0,0 +1,7 @@\n+diff -u -N original/added.txt new/added.txt\n+--- original/added.txt\t1970-01-01 01:00:00.000000000 +0100\n++++ new/added.txt\t2025-03-26 12:42:27.672906377 +0000\n+@@ -0,0 +1 @@\n++new file\n+Binary files Binary files /t/p1/a.png and /t/p2/a.png differ\n+Binary files Binary files /t/p1/b.png and /t/p2/b.png differ"
+  },
+  {
+    "sha": "26772e708b925ed57d900cb3e1bb12311de6c71e",
+    "filename": "unidiff/patch.py",
+    "status": "modified",
+    "additions": 8,
+    "deletions": 5,
+    "changes": 13,
+    "blob_url": "https://github.com/matiasb/python-unidiff/blob/3b3f71068a8bcd9ce6a06cfb99d6416945cfeef2/unidiff%2Fpatch.py",
+    "raw_url": "https://github.com/matiasb/python-unidiff/raw/3b3f71068a8bcd9ce6a06cfb99d6416945cfeef2/unidiff%2Fpatch.py",
+    "contents_url": "https://api.github.com/repos/matiasb/python-unidiff/contents/unidiff%2Fpatch.py?ref=3b3f71068a8bcd9ce6a06cfb99d6416945cfeef2",
+    "patch": "@@ -235,11 +235,12 @@ def target(self):\n class PatchedFile(list):\n     \"\"\"Patch updated file, it is a list of Hunks.\"\"\"\n \n-    def __init__(self, patch_info=None, source='', target='',\n+    def __init__(self, diff_line_no=None, patch_info=None, source='', target='',\n                  source_timestamp=None, target_timestamp=None,\n                  is_binary_file=False):\n-        # type: (Optional[PatchInfo], str, str, Optional[str], Optional[str], bool, bool) -> None\n+        # type: (int, Optional[PatchInfo], str, str, Optional[str], Optional[str], bool, bool) -> None\n         super(PatchedFile, self).__init__()\n+        self.diff_line_no = diff_line_no\n         self.patch_info = patch_info\n         self.source_file = source\n         self.source_timestamp = source_timestamp\n@@ -482,7 +483,7 @@ def _parse(self, diff, encoding, metadata_only):\n         patch_info = None\n \n         diff = enumerate(diff, 1)\n-        for unused_diff_line_no, line in diff:\n+        for diff_line_no, line in diff:\n             if encoding is not None:\n                 line = line.decode(encoding)\n \n@@ -495,7 +496,7 @@ def _parse(self, diff, encoding, metadata_only):\n                 source_file = is_diff_git_header.group('source')\n                 target_file = is_diff_git_header.group('target')\n                 current_file = PatchedFile(\n-                    patch_info, source_file, target_file, None, None)\n+                    diff_line_no, patch_info, source_file, target_file, None, None)\n                 self.append(current_file)\n                 patch_info.append(line)\n                 continue\n@@ -542,6 +543,7 @@ def _parse(self, diff, encoding, metadata_only):\n                 if current_file is None:\n                     # add current file to PatchSet\n                     current_file = PatchedFile(\n+                        diff_line_no,\n                         patch_info, source_file, target_file,\n                         source_timestamp, target_timestamp)\n                     self.append(current_file)\n@@ -586,7 +588,8 @@ def _parse(self, diff, encoding, metadata_only):\n                     current_file.is_binary_file = True\n                 else:\n                     current_file = PatchedFile(\n-                        patch_info, source_file, target_file, is_binary_file=True)\n+                        diff_line_no, patch_info, source_file, target_file,\n+                        is_binary_file=True)\n                     self.append(current_file)\n                 patch_info = None\n                 current_file = None"
+  },
+  {
+    "sha": "557354042b149806df0aaa171dcb646281b2ea0c",
+    "filename": "tests/test_parser.py",
+    "status": "modified",
+    "additions": 27,
+    "deletions": 0,
+    "changes": 27,
+    "blob_url": "https://github.com/matiasb/python-unidiff/blob/3b3f71068a8bcd9ce6a06cfb99d6416945cfeef2/tests%2Ftest_parser.py",
+    "raw_url": "https://github.com/matiasb/python-unidiff/raw/3b3f71068a8bcd9ce6a06cfb99d6416945cfeef2/tests%2Ftest_parser.py",
+    "contents_url": "https://api.github.com/repos/matiasb/python-unidiff/contents/tests%2Ftest_parser.py?ref=3b3f71068a8bcd9ce6a06cfb99d6416945cfeef2",
+    "patch": "@@ -257,30 +257,57 @@ def test_parse_diff_with_new_and_modified_binary_files(self):\n         self.assertFalse(res[0].is_removed_file)\n         self.assertTrue(res[0].is_added_file)\n         self.assertFalse(res[0].is_binary_file)\n+        self.assertEqual(res[0].diff_line_no, 1)\n \n         # second file is added\n         self.assertFalse(res[1].is_modified_file)\n         self.assertFalse(res[1].is_removed_file)\n         self.assertTrue(res[1].is_added_file)\n         self.assertTrue(res[1].is_binary_file)\n+        self.assertEqual(res[1].diff_line_no, 4)\n \n         # third file is modified\n         self.assertTrue(res[2].is_modified_file)\n         self.assertFalse(res[2].is_removed_file)\n         self.assertFalse(res[2].is_added_file)\n         self.assertTrue(res[2].is_binary_file)\n+        self.assertEqual(res[2].diff_line_no, 8)\n \n         # fourth file is removed\n         self.assertFalse(res[3].is_modified_file)\n         self.assertTrue(res[3].is_removed_file)\n         self.assertFalse(res[3].is_added_file)\n         self.assertTrue(res[3].is_binary_file)\n+        self.assertEqual(res[3].diff_line_no, 11)\n \n         # fifth empty file is added\n         self.assertFalse(res[4].is_modified_file)\n         self.assertFalse(res[4].is_removed_file)\n         self.assertTrue(res[4].is_added_file)\n         self.assertFalse(res[4].is_binary_file)\n+        self.assertEqual(res[4].diff_line_no, 15)\n+\n+    def test_parse_diff_with_new_and_modified_binary_files_linenos(self):\n+        \"\"\"Parse debdiff output for a source debdiff with binary files.\"\"\"\n+        utf8_file = os.path.join(self.samples_dir, 'samples/debdiff.diff')\n+        with open(utf8_file, 'r') as diff_file:\n+            res = PatchSet(diff_file)\n+\n+        # three file in the patch\n+        self.assertEqual(len(res), 3)\n+\n+        # first file is new/added.txt\n+        self.assertEqual(res[0].path, 'new/added.txt')\n+\n+        # first file, first patch, first hunk diff_line_no is 5\n+        self.assertEqual(res[0][0][0].diff_line_no, 5)\n+        self.assertEqual(res[0].diff_line_no, 3)\n+\n+        # second file is /t/p2/a.png\n+        self.assertEqual(res[1].path, '/t/p2/a.png')\n+\n+        # How to know the second file line number?\n+        self.assertEqual(res[1].diff_line_no, 6)\n \n     def test_parse_round_trip_with_binary_files_in_diff(self):\n         \"\"\"Parse git diff with binary files though round trip\"\"\""
+  }
+]
